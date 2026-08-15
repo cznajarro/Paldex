@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paldex</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* ── TOKENS ── */
+    :root {
+      --bg:        #0f1117;
+      --surface:   #1a1d27;
+      --surface2:  #22263a;
+      --border:    #2e3350;
+      --gold:      #e8b84b;
+      --gold-dim:  #a07c2a;
+      --text:      #dde2f0;
+      --text-dim:  #7a84a8;
+      --radius:    10px;
+
+      /* element colors */
+      --fire:        #e05a2b;
+      --water:       #3a9edc;
+      --leaf:        #4caf6f;
+      --electricity: #e8c83a;
+      --ice:         #72d4e8;
+      --earth:       #a07850;
+      --dark:        #7a58c8;
+      --dragon:      #8b3fc8;
+      --normal:      #7a84a8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+    }
+    header h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+    header span {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+    }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 32px;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+    .controls input, .controls select {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 9px 14px;
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .controls input { width: 220px; }
+    .controls input:focus, .controls select:focus {
+      border-color: var(--gold-dim);
+    }
+    .controls select option { background: var(--surface); }
+    .count {
+      margin-left: auto;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 8px 18px 10px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      margin-bottom: -1px;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ── PAL GRID ── */
+    #pal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .pal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px 14px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      position: relative;
+    }
+    .pal-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold-dim);
+    }
+    .pal-card .pal-id {
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    .pal-card .pal-name {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+    .pal-card .pal-icon {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+      image-rendering: pixelated;
+    }
+    .pal-icon-placeholder {
+      width: 72px;
+      height: 72px;
+      background: var(--surface2);
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+    }
+    .badges {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .rarity-stars {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.6rem;
+      color: var(--gold-dim);
+      letter-spacing: -1px;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 18px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 1.4rem;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .modal-icon {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .modal-icon-placeholder {
+      width: 80px;
+      height: 80px;
+      background: var(--surface2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      flex-shrink: 0;
+    }
+    .modal-title { flex: 1; }
+    .modal-title h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .modal-title .modal-id {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+    }
+    .modal-desc {
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      line-height: 1.55;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .modal-section {
+      margin-bottom: 18px;
+    }
+    .modal-section h3 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 10px;
+    }
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+    .stat-label {
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      width: 110px;
+      flex-shrink: 0;
+    }
+    .stat-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .stat-bar {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--gold);
+      transition: width 0.3s;
+    }
+    .stat-val {
+      font-size: 0.8rem;
+      font-weight: 600;
+      width: 32px;
+      text-align: right;
+    }
+    .work-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .work-item {
+      background: var(--surface2);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 0.75rem;
+    }
+    .work-item .work-name {
+      color: var(--text-dim);
+      margin-bottom: 2px;
+    }
+    .work-item .work-level {
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .work-item.zero { opacity: 0.35; }
+
+    /* ── BREEDING CALCULATOR ── */
+    #breeding-section { max-width: 680px; }
+    .breed-inputs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+    .breed-plus {
+      font-size: 1.5rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 28px;
+    }
+    .breed-field label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .breed-field select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .breed-field select:focus { border-color: var(--gold-dim); }
+    .breed-btn {
+      background: var(--gold);
+      color: #0f1117;
+      border: none;
+      border-radius: var(--radius);
+      padding: 11px 28px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .breed-btn:hover { opacity: 0.85; }
+    .breed-result {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: none;
+    }
+    .breed-result.show { display: block; }
+    .breed-result h3 {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+      margin-bottom: 12px;
+    }
+    .breed-result-pal {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .breed-result-pal .result-icon {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      image-rendering: pixelated;
+    }
+    .result-icon-placeholder {
+      width: 64px;
+      height: 64px;
+      background: var(--surface);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .breed-result-info h2 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+    .breed-result-info .breed-rank-note {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      margin-top: 4px;
+    }
+    .breed-error {
+      color: #e05a5a;
+      font-size: 0.85rem;
+      padding: 12px 0;
+      display: none;
+    }
+    .breed-error.show { display: block; }
+
+    /* ── ELEMENT COLORS ── */
+    .el-Fire        { background: rgba(224,90,43,0.2);   color: #e07a5a; }
+    .el-Water       { background: rgba(58,158,220,0.2);  color: #6bbde8; }
+    .el-Leaf        { background: rgba(76,175,111,0.2);  color: #6dcf8a; }
+    .el-Electricity { background: rgba(232,200,58,0.2);  color: #e8c83a; }
+    .el-Ice         { background: rgba(114,212,232,0.2); color: #92dde8; }
+    .el-Earth       { background: rgba(160,120,80,0.2);  color: #c0a070; }
+    .el-Dark        { background: rgba(122,88,200,0.2);  color: #a87ee8; }
+    .el-Dragon      { background: rgba(139,63,200,0.2);  color: #c088e8; }
+    .el-Normal      { background: rgba(122,132,168,0.2); color: #9aa4c8; }
+
+    .nocturnal-badge {
+      background: rgba(122,88,200,0.2);
+      color: #a87ee8;
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>PALDEX</h1>
+  <span>138 Pals · Data from Palworld API</span>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('browser')">Pal Browser</button>
+    <button class="tab" onclick="switchTab('breeding')">Breeding Calculator</button>
+  </div>
+
+  <!-- PAL BROWSER -->
+  <div id="browser-section">
+    <div class="controls">
+      <input type="text" id="search" placeholder="Search by name…" oninput="renderGrid()">
+      <select id="element-filter" onchange="renderGrid()">
+        <option value="">All Elements</option>
+        <option>Fire</option><option>Water</option><option>Leaf</option>
+        <option>Electricity</option><option>Ice</option><option>Earth</option>
+        <option>Dark</option><option>Dragon</option><option>Normal</option>
+      </select>
+      <select id="sort" onchange="renderGrid()">
+        <option value="id">Sort: Paldex #</option>
+        <option value="name">Sort: Name</option>
+        <option value="meleeAttack">Sort: Melee ATK</option>
+        <option value="shotAttack">Sort: Shot ATK</option>
+        <option value="defense">Sort: Defense</option>
+        <option value="rarity">Sort: Rarity</option>
+      </select>
+      <span class="count" id="count"></span>
+    </div>
+    <div id="pal-grid"></div>
+  </div>
+
+  <!-- BREEDING CALCULATOR -->
+  <div id="breeding-section" style="display:none">
+    <div class="breed-inputs">
+      <div class="breed-field">
+        <label>Parent A</label>
+        <select id="parent-a"></select>
+      </div>
+      <div class="breed-plus">×</div>
+      <div class="breed-field">
+        <label>Parent B</label>
+        <select id="parent-b"></select>
+      </div>
+    </div>
+    <button class="breed-btn" onclick="calculateBreed()">Calculate Child</button>
+
+    <br><br>
+
+    <div class="breed-error" id="breed-error"></div>
+    <div class="breed-result" id="breed-result">
+      <h3>Result</h3>
+      <div class="breed-result-pal">
+        <div id="result-icon-wrap"></div>
+        <div class="breed-result-info">
+          <div class="badges" id="result-badges" style="margin-bottom:6px"></div>
+          <h2 id="result-name"></h2>
+          <div class="breed-rank-note" id="result-note"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">×</button>
+    <div class="modal-header">
+      <div id="modal-icon-wrap"></div>
+      <div class="modal-title">
+        <div class="modal-id" id="modal-id"></div>
+        <h2 id="modal-name"></h2>
+        <div class="badges" id="modal-badges" style="margin-top:6px"></div>
+      </div>
+    </div>
+    <div class="modal-desc" id="modal-desc"></div>
+
+    <div class="modal-section">
+      <h3>Combat Stats</h3>
+      <div id="modal-stats"></div>
+    </div>
+
+    <div class="modal-section">
+      <h3>Work Suitability</h3>
+      <div class="work-grid" id="modal-work"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+let PALS = [];
+
+fetch('./pals.json')
+  .then(r => r.json())
+  .then(data => {
+    PALS = data;
+    renderGrid();
+    populateBreedingSelects();
+  });
+
+// ── ELEMENT EMOJI MAP ──
+const EL_EMOJI = {
+  Fire: '🔥', Water: '💧', Leaf: '🌿', Electricity: '⚡',
+  Ice: '❄️', Earth: '🪨', Dark: '🌑', Dragon: '🐉', Normal: '⬜'
+};
+
+// ── ICON URL ──
+// The Palworld API serves icons by tribe name
+function iconUrl(tribeName) {
+  return `https://palworldapi.azurewebsites.net/v1/pals/${encodeURIComponent(tribeName)}/icon?size=Medium`;
+}
+
+function palIcon(tribeName, className) {
+  // We try to load the API icon; on error show emoji placeholder
+  const emoji = '🐾';
+  return `<img class="${className}" src="${iconUrl(tribeName)}"
+    onerror="this.outerHTML='<div class=\\'${className.replace('modal-icon','modal-icon-placeholder').replace('result-icon','result-icon-placeholder')}\\'>${emoji}</div>'"
+    alt="">`;
+}
+
+// ── BADGES HTML ──
+function badgesHtml(pal) {
+  let html = `<span class="badge el-${pal.element1}">${pal.element1}</span>`;
+  if (pal.element2) html += ` <span class="badge el-${pal.element2}">${pal.element2}</span>`;
+  if (pal.isNocturnal) html += ` <span class="badge nocturnal-badge">Nocturnal</span>`;
+  return html;
+}
+
+// ── RENDER GRID ──
+function renderGrid() {
+  const search = document.getElementById('search').value.toLowerCase();
+  const elFilter = document.getElementById('element-filter').value;
+  const sortBy = document.getElementById('sort').value;
+
+  let filtered = PALS.filter(p => {
+    const matchName = p.name.toLowerCase().includes(search);
+    const matchEl = !elFilter || p.element1 === elFilter || p.element2 === elFilter;
+    return matchName && matchEl;
+  });
+
+  // Sort
+  filtered.sort((a, b) => {
+    if (sortBy === 'name') return a.name.localeCompare(b.name);
+    if (sortBy === 'id') return a.id - b.id || (a.suffix || '').localeCompare(b.suffix || '');
+    return b[sortBy] - a[sortBy]; // numeric stats: descending
+  });
+
+  document.getElementById('count').textContent = `${filtered.length} Pals`;
+
+  const grid = document.getElementById('pal-grid');
+  grid.innerHTML = filtered.map(p => `
+    <div class="pal-card" onclick="openModal('${p.tribeName}')">
+      <div class="rarity-stars">${'★'.repeat(p.rarity)}</div>
+      <div class="pal-id">#${String(p.id).padStart(3,'0')}${p.suffix ? p.suffix : ''}</div>
+      ${palIcon(p.tribeName, 'pal-icon')}
+      <div class="pal-name">${p.name}</div>
+      <div class="badges">${badgesHtml(p)}</div>
+    </div>
+  `).join('');
+}
+
+// ── MODAL ──
+function openModal(tribeName) {
+  const pal = PALS.find(p => p.tribeName === tribeName);
+  if (!pal) return;
+
+  document.getElementById('modal-id').textContent =
+    `#${String(pal.id).padStart(3,'0')}${pal.suffix || ''} · ${pal.size} · Rarity ${'★'.repeat(pal.rarity)}`;
+  document.getElementById('modal-name').textContent = pal.name;
+  document.getElementById('modal-badges').innerHTML = badgesHtml(pal);
+  document.getElementById('modal-desc').textContent = pal.description;
+  document.getElementById('modal-icon-wrap').innerHTML = palIcon(pal.tribeName, 'modal-icon');
+
+  // Stats — max values for bar scaling
+  const MAX = { meleeAttack: 150, shotAttack: 150, defense: 150 };
+  document.getElementById('modal-stats').innerHTML = [
+    ['Melee ATK', pal.meleeAttack, MAX.meleeAttack],
+    ['Shot ATK',  pal.shotAttack,  MAX.shotAttack],
+    ['Defense',   pal.defense,     MAX.defense],
+  ].map(([label, val, max]) => `
+    <div class="stat-row">
+      <span class="stat-label">${label}</span>
+      <div class="stat-bar-wrap">
+        <div class="stat-bar" style="width:${Math.round(val/max*100)}%"></div>
+      </div>
+      <span class="stat-val">${val}</span>
+    </div>
+  `).join('');
+
+  // Work suitability — show all, dim zeros
+  const WORK_LABELS = {
+    kindling: 'Kindling', watering: 'Watering', planting: 'Planting',
+    generatingElectricity: 'Electricity', handwork: 'Handwork', gathering: 'Gathering',
+    lumbering: 'Lumbering', mining: 'Mining', oilExtraction: 'Oil Extract',
+    medicineProduction: 'Medicine', cooling: 'Cooling',
+    transporting: 'Transporting', farming: 'Farming'
+  };
+
+  document.getElementById('modal-work').innerHTML = Object.entries(WORK_LABELS).map(([key, label]) => {
+    const level = pal.workSuitability[key];
+    return `<div class="work-item ${level === 0 ? 'zero' : ''}">
+      <div class="work-name">${label}</div>
+      <div class="work-level">${level > 0 ? 'Lv ' + level : '—'}</div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// ── TABS ──
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('browser-section').style.display = tab === 'browser' ? '' : 'none';
+  document.getElementById('breeding-section').style.display = tab === 'breeding' ? '' : 'none';
+}
+
+// ── BREEDING CALCULATOR ──
+// The game's formula: child breedingRank = round((parentA.rank + parentB.rank) / 2)
+// Then find the Pal whose breedingRank is closest to that average.
+
+function populateBreedingSelects() {
+  const sorted = [...PALS].sort((a, b) => a.name.localeCompare(b.name));
+  const options = sorted.map(p =>
+    `<option value="${p.tribeName}">${p.name}</option>`
+  ).join('');
+  document.getElementById('parent-a').innerHTML = options;
+  document.getElementById('parent-b').innerHTML = options;
+}
+
+function calculateBreed() {
+  const tribeA = document.getElementById('parent-a').value;
+  const tribeB = document.getElementById('parent-b').value;
+  const palA = PALS.find(p => p.tribeName === tribeA);
+  const palB = PALS.find(p => p.tribeName === tribeB);
+
+  const errorEl = document.getElementById('breed-error');
+  const resultEl = document.getElementById('breed-result');
+
+  if (!palA || !palB) {
+    errorEl.textContent = 'Select two Pals to breed.';
+    errorEl.classList.add('show');
+    resultEl.classList.remove('show');
+    return;
+  }
+
+  // Average the breeding ranks, round to nearest integer
+  const targetRank = Math.round((palA.breedingRank + palB.breedingRank) / 2);
+
+  // Find the Pal whose breedingRank is closest to targetRank
+  let child = PALS.reduce((best, pal) => {
+    const diff = Math.abs(pal.breedingRank - targetRank);
+    const bestDiff = Math.abs(best.breedingRank - targetRank);
+    return diff < bestDiff ? pal : best;
+  });
+
+  errorEl.classList.remove('show');
+  resultEl.classList.add('show');
+
+  document.getElementById('result-name').textContent = child.name;
+  document.getElementById('result-badges').innerHTML = badgesHtml(child);
+  document.getElementById('result-icon-wrap').innerHTML = palIcon(child.tribeName, 'result-icon');
+  document.getElementById('result-note').textContent =
+    `Avg breeding rank: ${targetRank} → closest match is ${child.name} (rank ${child.breedingRank})`;
+}
+</script>
+</body>
+</html>
