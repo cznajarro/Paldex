@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Paldex</title>
+  <title>Palpedia — Curated Early Access Paldeck</title>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     /* ── TOKENS ── */
@@ -460,25 +460,73 @@
     ::-webkit-scrollbar { width: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  
+    .dataset-note, .calculator-note {
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--gold);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text-dim);
+      line-height: 1.55;
+      font-size: 0.9rem;
+    }
+    .dataset-note strong { color: var(--text); }
+    .dataset-note span { display: block; margin-top: 4px; }
+    .dataset-note a { color: var(--gold); }
+    .load-error {
+      color: #ff8f8f;
+      margin: 14px 0;
+      line-height: 1.5;
+    }
+    .special-form-badge {
+      color: var(--gold);
+      border-color: var(--gold-dim);
+      background: rgba(232, 184, 75, 0.1);
+    }
+    button.pal-card {
+      width: 100%;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    button.pal-card:focus-visible, .tab:focus-visible, .breed-btn:focus-visible,
+    .modal-close:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
   </style>
 </head>
 <body>
 
 <header>
-  <h1>PALDEX</h1>
-  <span>138 Pals · Data from Palworld API</span>
+  <div>
+    <h1>PALPEDIA</h1>
+    <span id="dataset-summary">Loading curated Pal data…</span>
+  </div>
 </header>
 
 <main>
+  <aside class="dataset-note" aria-label="Dataset information">
+    <strong>Dataset:</strong> Early Access Paldeck #001–111 and lettered forms, limited to non-legendaries.
+    Gumoss (Flower) is labeled as a special cosmetic form so it does not collide with standard Gumoss.
+    <span>Validation references:
+      <a href="https://palworld.gg/pals" target="_blank" rel="noreferrer">Palworld.gg Paldeck</a> and
+      <a href="https://game8.co/games/Palworld/archives/439922" target="_blank" rel="noreferrer">Game8’s flower-form guide</a>.
+    </span>
+  </aside>
+
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('browser')">Pal Browser</button>
-    <button class="tab" onclick="switchTab('breeding')">Breeding Calculator</button>
+    <button class="tab active" type="button" onclick="switchTab('browser', this)">Pal Browser</button>
+    <button class="tab" type="button" onclick="switchTab('breeding', this)">Breeding Calculator</button>
   </div>
 
-  <!-- PAL BROWSER -->
-  <div id="browser-section">
+  <section id="browser-section">
     <div class="controls">
-      <input type="text" id="search" placeholder="Search by name…" oninput="renderGrid()">
+      <input type="search" id="search" placeholder="Search by name or Paldeck #…" oninput="renderGrid()">
       <select id="element-filter" onchange="renderGrid()">
         <option value="">All Elements</option>
         <option>Fire</option><option>Water</option><option>Leaf</option>
@@ -486,36 +534,38 @@
         <option>Dark</option><option>Dragon</option><option>Normal</option>
       </select>
       <select id="sort" onchange="renderGrid()">
-        <option value="id">Sort: Paldex #</option>
+        <option value="id">Sort: Paldeck #</option>
         <option value="name">Sort: Name</option>
         <option value="meleeAttack">Sort: Melee ATK</option>
         <option value="shotAttack">Sort: Shot ATK</option>
         <option value="defense">Sort: Defense</option>
         <option value="rarity">Sort: Rarity</option>
       </select>
-      <span class="count" id="count"></span>
+      <span class="count" id="count" aria-live="polite"></span>
     </div>
+    <div id="load-error" class="load-error" role="alert"></div>
     <div id="pal-grid"></div>
-  </div>
+  </section>
 
-  <!-- BREEDING CALCULATOR -->
-  <div id="breeding-section" style="display:none">
+  <section id="breeding-section" style="display:none">
+    <p class="calculator-note">
+      This is an approximate launch-era breeding-rank calculator. It handles unique Pal/form IDs and same-form breeding,
+      but does not yet model hard-coded special breeding combinations.
+    </p>
     <div class="breed-inputs">
       <div class="breed-field">
-        <label>Parent A</label>
+        <label for="parent-a">Parent A</label>
         <select id="parent-a"></select>
       </div>
-      <div class="breed-plus">×</div>
+      <div class="breed-plus" aria-hidden="true">×</div>
       <div class="breed-field">
-        <label>Parent B</label>
+        <label for="parent-b">Parent B</label>
         <select id="parent-b"></select>
       </div>
     </div>
-    <button class="breed-btn" onclick="calculateBreed()">Calculate Child</button>
+    <button class="breed-btn" type="button" onclick="calculateBreed()">Calculate Child</button>
 
-    <br><br>
-
-    <div class="breed-error" id="breed-error"></div>
+    <div class="breed-error" id="breed-error" role="alert"></div>
     <div class="breed-result" id="breed-result">
       <h3>Result</h3>
       <div class="breed-result-pal">
@@ -527,13 +577,12 @@
         </div>
       </div>
     </div>
-  </div>
+  </section>
 </main>
 
-<!-- DETAIL MODAL -->
-<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+<div class="modal-overlay" id="modal" onclick="closeModal(event)" role="dialog" aria-modal="true" aria-labelledby="modal-name">
   <div class="modal">
-    <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">×</button>
+    <button class="modal-close" type="button" aria-label="Close details" onclick="closeModal()">×</button>
     <div class="modal-header">
       <div id="modal-icon-wrap"></div>
       <div class="modal-title">
@@ -557,188 +606,196 @@
 </div>
 
 <script>
-// ── DATA ──
 let PALS = [];
 
 fetch('./pals.json')
-  .then(r => r.json())
+  .then(response => {
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+  })
   .then(data => {
     PALS = data;
+    document.getElementById('dataset-summary').textContent =
+      `${PALS.length} curated records · Early Access #001–111 · Legendaries excluded`;
     renderGrid();
     populateBreedingSelects();
+  })
+  .catch(error => {
+    console.error(error);
+    document.getElementById('load-error').textContent =
+      'Could not load pals.json. Run the project through a local web server instead of opening the HTML file directly.';
   });
 
-// ── ELEMENT EMOJI MAP ──
 const EL_EMOJI = {
   Fire: '🔥', Water: '💧', Leaf: '🌿', Electricity: '⚡',
   Ice: '❄️', Earth: '🪨', Dark: '🌑', Dragon: '🐉', Normal: '⬜'
 };
 
-// ── ICON URL ──
-// The Palworld API serves icons by tribe name
+const WORK_LABELS = {
+  kindling: 'Kindling', watering: 'Watering', planting: 'Planting',
+  generatingElectricity: 'Electricity', handwork: 'Handwork', gathering: 'Gathering',
+  lumbering: 'Lumbering', mining: 'Mining', oilExtraction: 'Oil Extract',
+  medicineProduction: 'Medicine', cooling: 'Cooling',
+  transporting: 'Transporting', farming: 'Farming'
+};
+
+function displayId(pal) {
+  return `#${pal.paldeckId || `${String(pal.id).padStart(3, '0')}${pal.suffix || ''}`}`;
+}
+
 function iconUrl(tribeName) {
   return `https://palworldapi.azurewebsites.net/v1/pals/${encodeURIComponent(tribeName)}/icon?size=Medium`;
 }
 
-function palIcon(tribeName, className) {
-  // We try to load the API icon; on error show emoji placeholder
-  const emoji = '🐾';
-  return `<img class="${className}" src="${iconUrl(tribeName)}"
-    onerror="this.outerHTML='<div class=\\'${className.replace('modal-icon','modal-icon-placeholder').replace('result-icon','result-icon-placeholder')}\\'>${emoji}</div>'"
-    alt="">`;
+function palIcon(tribeName, className, name) {
+  const fallbackClass = className
+    .replace('modal-icon', 'modal-icon-placeholder')
+    .replace('result-icon', 'result-icon-placeholder');
+  return `<img class="${className}" src="${iconUrl(tribeName)}" loading="lazy"
+    onerror="this.outerHTML='<div class=\\'${fallbackClass}\\'>🐾</div>'"
+    alt="${name}">`;
 }
 
-// ── BADGES HTML ──
 function badgesHtml(pal) {
-  let html = `<span class="badge el-${pal.element1}">${pal.element1}</span>`;
-  if (pal.element2) html += ` <span class="badge el-${pal.element2}">${pal.element2}</span>`;
-  if (pal.isNocturnal) html += ` <span class="badge nocturnal-badge">Nocturnal</span>`;
-  return html;
+  let result = `<span class="badge el-${pal.element1}">${pal.element1}</span>`;
+  if (pal.element2) result += ` <span class="badge el-${pal.element2}">${pal.element2}</span>`;
+  if (pal.isNocturnal) result += ' <span class="badge nocturnal-badge">Nocturnal</span>';
+  if (pal.isSpecialForm) result += ' <span class="badge special-form-badge">Special form</span>';
+  return result;
 }
 
-// ── RENDER GRID ──
+function getPal(paldeckId) {
+  return PALS.find(pal => pal.paldeckId === paldeckId);
+}
+
 function renderGrid() {
-  const search = document.getElementById('search').value.toLowerCase();
-  const elFilter = document.getElementById('element-filter').value;
+  const search = document.getElementById('search').value.trim().toLowerCase().replace(/^#/, '');
+  const element = document.getElementById('element-filter').value;
   const sortBy = document.getElementById('sort').value;
 
-  let filtered = PALS.filter(p => {
-    const matchName = p.name.toLowerCase().includes(search);
-    const matchEl = !elFilter || p.element1 === elFilter || p.element2 === elFilter;
-    return matchName && matchEl;
+  const filtered = PALS.filter(pal => {
+    const matchesSearch =
+      pal.name.toLowerCase().includes(search) ||
+      pal.paldeckId.toLowerCase().includes(search);
+    const matchesElement = !element || pal.element1 === element || pal.element2 === element;
+    return matchesSearch && matchesElement;
   });
 
-  // Sort
   filtered.sort((a, b) => {
     if (sortBy === 'name') return a.name.localeCompare(b.name);
     if (sortBy === 'id') return a.id - b.id || (a.suffix || '').localeCompare(b.suffix || '');
-    return b[sortBy] - a[sortBy]; // numeric stats: descending
+    return b[sortBy] - a[sortBy];
   });
 
-  document.getElementById('count').textContent = `${filtered.length} Pals`;
-
-  const grid = document.getElementById('pal-grid');
-  grid.innerHTML = filtered.map(p => `
-    <div class="pal-card" onclick="openModal('${p.tribeName}')">
-      <div class="rarity-stars">${'★'.repeat(p.rarity)}</div>
-      <div class="pal-id">#${String(p.id).padStart(3,'0')}${p.suffix ? p.suffix : ''}</div>
-      ${palIcon(p.tribeName, 'pal-icon')}
-      <div class="pal-name">${p.name}</div>
-      <div class="badges">${badgesHtml(p)}</div>
-    </div>
+  document.getElementById('count').textContent = `${filtered.length} of ${PALS.length} records`;
+  document.getElementById('pal-grid').innerHTML = filtered.map(pal => `
+    <button class="pal-card" type="button" onclick="openModal('${pal.paldeckId}')">
+      <div class="rarity-stars">${'★'.repeat(Math.min(pal.rarity, 5))}</div>
+      <div class="pal-id">${displayId(pal)}</div>
+      ${palIcon(pal.tribeName, 'pal-icon', pal.name)}
+      <div class="pal-name">${pal.name}</div>
+      <div class="badges">${badgesHtml(pal)}</div>
+    </button>
   `).join('');
 }
 
-// ── MODAL ──
-function openModal(tribeName) {
-  const pal = PALS.find(p => p.tribeName === tribeName);
+function openModal(paldeckId) {
+  const pal = getPal(paldeckId);
   if (!pal) return;
 
   document.getElementById('modal-id').textContent =
-    `#${String(pal.id).padStart(3,'0')}${pal.suffix || ''} · ${pal.size} · Rarity ${'★'.repeat(pal.rarity)}`;
+    `${displayId(pal)} · ${pal.size} · Rarity ${'★'.repeat(Math.min(pal.rarity, 5))}`;
   document.getElementById('modal-name').textContent = pal.name;
   document.getElementById('modal-badges').innerHTML = badgesHtml(pal);
   document.getElementById('modal-desc').textContent = pal.description;
-  document.getElementById('modal-icon-wrap').innerHTML = palIcon(pal.tribeName, 'modal-icon');
+  document.getElementById('modal-icon-wrap').innerHTML = palIcon(pal.tribeName, 'modal-icon', pal.name);
 
-  // Stats — max values for bar scaling
-  const MAX = { meleeAttack: 150, shotAttack: 150, defense: 150 };
+  const maximum = { meleeAttack: 150, shotAttack: 150, defense: 150 };
   document.getElementById('modal-stats').innerHTML = [
-    ['Melee ATK', pal.meleeAttack, MAX.meleeAttack],
-    ['Shot ATK',  pal.shotAttack,  MAX.shotAttack],
-    ['Defense',   pal.defense,     MAX.defense],
-  ].map(([label, val, max]) => `
+    ['Melee ATK', pal.meleeAttack, maximum.meleeAttack],
+    ['Shot ATK', pal.shotAttack, maximum.shotAttack],
+    ['Defense', pal.defense, maximum.defense]
+  ].map(([label, value, max]) => `
     <div class="stat-row">
       <span class="stat-label">${label}</span>
       <div class="stat-bar-wrap">
-        <div class="stat-bar" style="width:${Math.round(val/max*100)}%"></div>
+        <div class="stat-bar" style="width:${Math.min(100, Math.round(value / max * 100))}%"></div>
       </div>
-      <span class="stat-val">${val}</span>
+      <span class="stat-val">${value}</span>
     </div>
   `).join('');
 
-  // Work suitability — show all, dim zeros
-  const WORK_LABELS = {
-    kindling: 'Kindling', watering: 'Watering', planting: 'Planting',
-    generatingElectricity: 'Electricity', handwork: 'Handwork', gathering: 'Gathering',
-    lumbering: 'Lumbering', mining: 'Mining', oilExtraction: 'Oil Extract',
-    medicineProduction: 'Medicine', cooling: 'Cooling',
-    transporting: 'Transporting', farming: 'Farming'
-  };
-
-  document.getElementById('modal-work').innerHTML = Object.entries(WORK_LABELS).map(([key, label]) => {
-    const level = pal.workSuitability[key];
-    return `<div class="work-item ${level === 0 ? 'zero' : ''}">
-      <div class="work-name">${label}</div>
-      <div class="work-level">${level > 0 ? 'Lv ' + level : '—'}</div>
-    </div>`;
-  }).join('');
+  document.getElementById('modal-work').innerHTML = Object.entries(WORK_LABELS)
+    .map(([key, label]) => {
+      const level = pal.workSuitability[key] || 0;
+      return `<div class="work-item ${level === 0 ? 'zero' : ''}">
+        <div class="work-name">${label}</div>
+        <div class="work-level">${level > 0 ? `Lv ${level}` : '—'}</div>
+      </div>`;
+    }).join('');
 
   document.getElementById('modal').classList.add('open');
+  document.querySelector('.modal-close').focus();
 }
 
-function closeModal(e) {
-  if (e.target === document.getElementById('modal')) {
-    document.getElementById('modal').classList.remove('open');
-  }
+function closeModal(event) {
+  const modal = document.getElementById('modal');
+  if (!event || event.target === modal) modal.classList.remove('open');
 }
 
-// ── TABS ──
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  event.target.classList.add('active');
+function switchTab(tab, button) {
+  document.querySelectorAll('.tab').forEach(item => item.classList.remove('active'));
+  button.classList.add('active');
   document.getElementById('browser-section').style.display = tab === 'browser' ? '' : 'none';
   document.getElementById('breeding-section').style.display = tab === 'breeding' ? '' : 'none';
 }
 
-// ── BREEDING CALCULATOR ──
-// The game's formula: child breedingRank = round((parentA.rank + parentB.rank) / 2)
-// Then find the Pal whose breedingRank is closest to that average.
-
 function populateBreedingSelects() {
-  const sorted = [...PALS].sort((a, b) => a.name.localeCompare(b.name));
-  const options = sorted.map(p =>
-    `<option value="${p.tribeName}">${p.name}</option>`
+  const sorted = [...PALS].sort((a, b) =>
+    a.name.localeCompare(b.name) || a.paldeckId.localeCompare(b.paldeckId)
+  );
+  const options = sorted.map(pal =>
+    `<option value="${pal.paldeckId}">${displayId(pal)} — ${pal.name}</option>`
   ).join('');
   document.getElementById('parent-a').innerHTML = options;
   document.getElementById('parent-b').innerHTML = options;
 }
 
 function calculateBreed() {
-  const tribeA = document.getElementById('parent-a').value;
-  const tribeB = document.getElementById('parent-b').value;
-  const palA = PALS.find(p => p.tribeName === tribeA);
-  const palB = PALS.find(p => p.tribeName === tribeB);
-
-  const errorEl = document.getElementById('breed-error');
-  const resultEl = document.getElementById('breed-result');
+  const palA = getPal(document.getElementById('parent-a').value);
+  const palB = getPal(document.getElementById('parent-b').value);
+  const error = document.getElementById('breed-error');
+  const result = document.getElementById('breed-result');
 
   if (!palA || !palB) {
-    errorEl.textContent = 'Select two Pals to breed.';
-    errorEl.classList.add('show');
-    resultEl.classList.remove('show');
+    error.textContent = 'Select two Pals to breed.';
+    error.classList.add('show');
+    result.classList.remove('show');
     return;
   }
 
-  // Average the breeding ranks, round to nearest integer
+  const sameForm = palA.paldeckId === palB.paldeckId;
   const targetRank = Math.round((palA.breedingRank + palB.breedingRank) / 2);
-
-  // Find the Pal whose breedingRank is closest to targetRank
-  let child = PALS.reduce((best, pal) => {
-    const diff = Math.abs(pal.breedingRank - targetRank);
-    const bestDiff = Math.abs(best.breedingRank - targetRank);
-    return diff < bestDiff ? pal : best;
+  const child = sameForm ? palA : PALS.reduce((best, pal) => {
+    const difference = Math.abs(pal.breedingRank - targetRank);
+    const bestDifference = Math.abs(best.breedingRank - targetRank);
+    if (difference !== bestDifference) return difference < bestDifference ? pal : best;
+    return pal.paldeckId.localeCompare(best.paldeckId) < 0 ? pal : best;
   });
 
-  errorEl.classList.remove('show');
-  resultEl.classList.add('show');
-
-  document.getElementById('result-name').textContent = child.name;
+  error.classList.remove('show');
+  result.classList.add('show');
+  document.getElementById('result-name').textContent = `${displayId(child)} — ${child.name}`;
   document.getElementById('result-badges').innerHTML = badgesHtml(child);
-  document.getElementById('result-icon-wrap').innerHTML = palIcon(child.tribeName, 'result-icon');
-  document.getElementById('result-note').textContent =
-    `Avg breeding rank: ${targetRank} → closest match is ${child.name} (rank ${child.breedingRank})`;
+  document.getElementById('result-icon-wrap').innerHTML = palIcon(child.tribeName, 'result-icon', child.name);
+  document.getElementById('result-note').textContent = sameForm
+    ? 'Matching forms breed true in this calculator.'
+    : `Average breeding rank: ${targetRank}; closest included non-legendary record: ${child.name} (${child.breedingRank}).`;
 }
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeModal();
+});
 </script>
 </body>
 </html>
