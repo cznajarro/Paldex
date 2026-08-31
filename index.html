@@ -44,6 +44,8 @@
     #pal-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap: 13px; }
     .pal-card { position: relative; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); padding: 14px 12px 13px; text-align: center; cursor: pointer; transition: border-color .15s,transform .15s,box-shadow .15s; overflow: hidden; color: inherit; font-family: inherit; }
     .pal-card:hover { border-color: var(--gold-dim); transform: translateY(-2px); box-shadow: 0 8px 24px #0006; }
+    .pal-card.owned { border-color: var(--gold-dim); box-shadow: inset 0 0 0 1px #e8b84b22; }
+    .owned-badge { position: absolute; right: 8px; bottom: 7px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--gold); color: #16120a; font-size: 11px; font-weight: 700; }
     .pal-id { position: absolute; top: 7px; left: 9px; font: 600 10px 'Barlow Condensed',sans-serif; color: var(--muted); letter-spacing: .6px; }
     .rarity-stars { position: absolute; top: 7px; right: 8px; color: var(--gold); font-size: 8px; letter-spacing: -1px; }
     .pal-icon { width: 88px; height: 88px; object-fit: contain; display: block; margin: 4px auto 7px; filter: drop-shadow(0 3px 5px #0007); }
@@ -65,6 +67,25 @@
     .result-card img { width: 60px; height: 60px; object-fit: contain; }
     .result-name { font: 700 22px 'Barlow Condensed'; color: var(--gold); }
     .result-detail { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .find-parents-panel { margin-top: 22px; }
+    .find-parents-panel h3 { margin: 0 0 16px; font: 700 20px 'Barlow Condensed',sans-serif; letter-spacing: .7px; color: var(--gold); }
+    .find-parent-field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .5px; }
+    .find-parent-field select { width: 100%; }
+    #parent-combinations { display: grid; gap: 10px; margin-top: 20px; }
+    .parent-pair { justify-content: space-between; }
+    .pair-parent { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .pair-parent-name { font: 700 17px 'Barlow Condensed',sans-serif; color: var(--gold); }
+    .pair-plus { color: var(--muted); font-size: 18px; }
+    .list-icon { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
+    .list-icon-placeholder { width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--muted); font: 700 16px 'Barlow Condensed'; }
+    .owned-header { max-width: 800px; display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .owned-header .section-title { margin-bottom: 0; }
+    .owned-count { color: var(--muted); font-size: 12px; }
+    .owned-list { max-width: 800px; display: grid; gap: 8px; }
+    .owned-row { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 7px; padding: 9px 12px; cursor: pointer; }
+    .owned-row:hover { border-color: var(--gold-dim); }
+    .owned-row input { margin: 0; accent-color: var(--gold); }
+    .owned-row-name { font: 700 17px 'Barlow Condensed',sans-serif; letter-spacing: .4px; }
     .about { max-width: 700px; color: #b0b5c8; font-size: 14px; line-height: 1.75; }
     .about h3 { color: var(--text); font: 700 20px 'Barlow Condensed'; margin: 24px 0 6px; }
     .about a { color: var(--gold); }
@@ -89,7 +110,7 @@
     .work-item { background: var(--surface2); border-radius: 4px; padding: 7px 9px; display: flex; justify-content: space-between; font-size: 11px; }
     .work-item.zero { opacity: .3; }.work-level { color: var(--gold); font-weight: 600; }
     footer { border-top: 1px solid var(--border); color: var(--muted); text-align: center; font-size: 10px; line-height: 1.6; padding: 18px; }
-    @media(max-width:600px){header{padding:20px;align-items:flex-start;flex-direction:column}.brand h1{font-size:34px}.source-note{text-align:left}nav{padding:0 12px;overflow-x:auto}nav button{padding:12px 10px;white-space:nowrap}main{padding:18px 14px 50px}#pal-grid{grid-template-columns:repeat(2,1fr);gap:9px}.modal-head{gap:12px;padding:18px}.modal-icon,.modal-icon-placeholder{width:95px;height:95px}.modal-name{font-size:28px}.calc-row{grid-template-columns:1fr}.plus{display:none}.element-filter,.multi-select-toggle{width:100%}.multi-select-menu{width:100%}}
+    @media(max-width:600px){header{padding:20px;align-items:flex-start;flex-direction:column}.brand h1{font-size:34px}.source-note{text-align:left}nav{padding:0 12px;overflow-x:auto}nav button{padding:12px 10px;white-space:nowrap}main{padding:18px 14px 50px}#pal-grid{grid-template-columns:repeat(2,1fr);gap:9px}.modal-head{gap:12px;padding:18px}.modal-icon,.modal-icon-placeholder{width:95px;height:95px}.modal-name{font-size:28px}.calc-row{grid-template-columns:1fr}.plus{display:none}.element-filter,.multi-select-toggle{width:100%}.multi-select-menu{width:100%}.parent-pair{align-items:flex-start;flex-direction:column}.pair-plus{display:none}}
   </style>
 </head>
 <body>
@@ -100,6 +121,7 @@
 <nav>
   <button class="active" onclick="showView('paldex',this)">Paldeck</button>
   <button onclick="showView('breeding',this)">Breeding Calculator</button>
+  <button onclick="showView('owned',this)">My Pals</button>
   <button onclick="showView('about',this)">About & Sources</button>
 </nav>
 <main>
@@ -137,6 +159,16 @@
       </div>
       <button class="calc-btn" onclick="calculateBreeding()">Calculate Offspring</button><div id="breeding-result"></div>
     </div>
+    <div class="calc-panel find-parents-panel">
+      <h3>Find Parents</h3>
+      <div class="find-parent-field"><label for="target-pal">Target Pal</label><select id="target-pal"><option value="">Select a Pal</option></select></div>
+      <button class="calc-btn" onclick="findParentCombinations()">Find Combinations</button>
+      <div id="parent-combinations"></div>
+    </div>
+  </section>
+  <section id="view-owned" class="view">
+    <div class="owned-header"><h2 class="section-title">My Pals</h2><span class="owned-count" id="owned-count"></span></div>
+    <div class="owned-list" id="owned-list"></div>
   </section>
   <section id="view-about" class="view">
     <h2 class="section-title">About This Paldeck</h2>
@@ -162,6 +194,7 @@
 
 <script>
 let PALS=[];
+let OWNED_PALS=[];
 const WORK_LABELS = {
   kindling: 'Kindling',
   watering: 'Watering',
@@ -181,18 +214,22 @@ function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'
 function iconUrl(tribeName){return `https://paldb.cc/media/pal/${encodeURIComponent(tribeName)}/icon.png`;}
 function displayId(pal){return `#${String(pal.id).padStart(3,'0')}${pal.suffix||''}`;}
 function palIcon(tribeName,className,name){
-  const fallbackClass={'pal-icon':'pal-icon-placeholder','modal-icon':'modal-icon-placeholder','result-icon':'pal-icon-placeholder'}[className]||'pal-icon-placeholder';
+  const fallbackClass={'pal-icon':'pal-icon-placeholder','modal-icon':'modal-icon-placeholder','result-icon':'pal-icon-placeholder','list-icon':'list-icon-placeholder'}[className]||'pal-icon-placeholder';
   return `<img class="${className}" src="${iconUrl(tribeName)}" alt="${escapeHtml(name)}" loading="lazy" onerror="this.outerHTML='<div class=&quot;${fallbackClass}&quot;>${escapeHtml(name).slice(0,2).toUpperCase()}</div>'">`;
 }
 function getPal(id){return PALS.find(pal=>pal.paldeckId===id);}
 function badgesHtml(pal){return [pal.element1,pal.element2].filter(Boolean).map(element=>`<span class="badge badge-${element}">${element==='Leaf'?'Grass':element==='Earth'?'Ground':element==='Electricity'?'Electric':element}</span>`).join('');}
-function showView(name,button){document.querySelectorAll('.view').forEach(view=>view.classList.remove('active'));document.getElementById('view-'+name).classList.add('active');document.querySelectorAll('nav button').forEach(item=>item.classList.remove('active'));if(button)button.classList.add('active');else{const labels={paldex:'Paldeck',breeding:'Breeding Calculator',about:'About & Sources'};[...document.querySelectorAll('nav button')].find(item=>item.textContent===labels[name])?.classList.add('active');}}
+function showView(name,button){document.querySelectorAll('.view').forEach(view=>view.classList.remove('active'));document.getElementById('view-'+name).classList.add('active');document.querySelectorAll('nav button').forEach(item=>item.classList.remove('active'));if(button)button.classList.add('active');else{const labels={paldex:'Paldeck',breeding:'Breeding Calculator',owned:'My Pals',about:'About & Sources'};[...document.querySelectorAll('nav button')].find(item=>item.textContent===labels[name])?.classList.add('active');}if(name==='owned')renderOwnedPals();}
 function toggleElementFilter(){const root=document.getElementById('element-filter');const open=root.classList.toggle('open');root.querySelector('.multi-select-toggle').setAttribute('aria-expanded',String(open));}
 function selectedElements(){return [...document.querySelectorAll('#element-filter-menu input:checked')].map(input=>input.value);}
 function updateElementFilter(){const selected=selectedElements();document.getElementById('element-filter-label').textContent=selected.length===0?'All elements':selected.length===1?(selected[0]==='Leaf'?'Grass':selected[0]==='Earth'?'Ground':selected[0]==='Electricity'?'Electric':selected[0]):`${selected.length} elements selected`;document.getElementById('clear-elements').disabled=selected.length===0;renderGrid();}
 function clearElementFilter(){document.querySelectorAll('#element-filter-menu input').forEach(input=>input.checked=false);updateElementFilter();}
 document.addEventListener('click',event=>{const root=document.getElementById('element-filter');if(root&&!root.contains(event.target)){root.classList.remove('open');root.querySelector('.multi-select-toggle').setAttribute('aria-expanded','false');}});
-function renderGrid(){const search=document.getElementById('search').value.trim().toLowerCase().replace(/^#/,'');const elements=selectedElements();const sortBy=document.getElementById('sort').value;const filtered=PALS.filter(pal=>(pal.name.toLowerCase().includes(search)||pal.paldeckId.toLowerCase().includes(search))&&(elements.length===0||elements.every(element=>pal.element1===element||pal.element2===element)));filtered.sort((a,b)=>sortBy==='name'?a.name.localeCompare(b.name):sortBy==='id'?a.id-b.id||(a.suffix||'').localeCompare(b.suffix||''):b[sortBy]-a[sortBy]);document.getElementById('count').textContent=`${filtered.length} of ${PALS.length} records`;document.getElementById('pal-grid').innerHTML=filtered.map(pal=>`<button class="pal-card" type="button" onclick="openModal('${pal.paldeckId}')"><div class="rarity-stars">${'★'.repeat(Math.min(pal.rarity,5))}</div><div class="pal-id">${displayId(pal)}</div>${palIcon(pal.tribeName,'pal-icon',pal.name)}<div class="pal-name">${escapeHtml(pal.name)}</div><div class="badges">${badgesHtml(pal)}</div></button>`).join('');}
+function renderGrid(){const search=document.getElementById('search').value.trim().toLowerCase().replace(/^#/,'');const elements=selectedElements();const sortBy=document.getElementById('sort').value;const owned=new Set(OWNED_PALS);const filtered=PALS.filter(pal=>(pal.name.toLowerCase().includes(search)||pal.paldeckId.toLowerCase().includes(search))&&(elements.length===0||elements.every(element=>pal.element1===element||pal.element2===element)));filtered.sort((a,b)=>sortBy==='name'?a.name.localeCompare(b.name):sortBy==='id'?a.id-b.id||(a.suffix||'').localeCompare(b.suffix||''):b[sortBy]-a[sortBy]);document.getElementById('count').textContent=`${filtered.length} of ${PALS.length} records`;document.getElementById('pal-grid').innerHTML=filtered.map(pal=>`<button class="pal-card ${owned.has(pal.tribeName)?'owned':''}" type="button" onclick="openModal('${pal.paldeckId}')"><div class="rarity-stars">${'★'.repeat(Math.min(pal.rarity,5))}</div><div class="pal-id">${displayId(pal)}</div>${palIcon(pal.tribeName,'pal-icon',pal.name)}<div class="pal-name">${escapeHtml(pal.name)}</div><div class="badges">${badgesHtml(pal)}</div>${owned.has(pal.tribeName)?'<div class="owned-badge" title="Owned">✓</div>':''}</button>`).join('');}
+function loadOwnedPals(){try{const stored=JSON.parse(localStorage.getItem('ownedPals')||'[]');return Array.isArray(stored)?stored.filter(value=>typeof value==='string'):[];}catch(error){return [];}}
+function saveOwnedPals(){localStorage.setItem('ownedPals',JSON.stringify(OWNED_PALS));}
+function toggleOwnedPal(tribeName,checked){if(checked&&!OWNED_PALS.includes(tribeName))OWNED_PALS.push(tribeName);if(!checked)OWNED_PALS=OWNED_PALS.filter(value=>value!==tribeName);saveOwnedPals();renderOwnedPals();renderGrid();}
+function renderOwnedPals(){const owned=new Set(OWNED_PALS);document.getElementById('owned-count').textContent=`${PALS.filter(pal=>owned.has(pal.tribeName)).length} / ${PALS.length} caught`;document.getElementById('owned-list').innerHTML=[...PALS].sort((a,b)=>a.id-b.id||(a.suffix||'').localeCompare(b.suffix||'')).map(pal=>`<label class="owned-row"><input type="checkbox" value="${escapeHtml(pal.tribeName)}" ${owned.has(pal.tribeName)?'checked':''} onchange="toggleOwnedPal(this.value,this.checked)">${palIcon(pal.tribeName,'list-icon',pal.name)}<span class="owned-row-name">${escapeHtml(pal.name)}</span></label>`).join('');}
 function openModal(id){const pal=getPal(id);if(!pal)return;document.getElementById('modal-id').textContent=`${displayId(pal)} · ${pal.size} · Rarity ${'★'.repeat(Math.min(pal.rarity,5))}`;document.getElementById('modal-name').textContent=pal.name;document.getElementById('modal-badges').innerHTML=badgesHtml(pal);document.getElementById('modal-desc').textContent=pal.description;document.getElementById('modal-icon-wrap').innerHTML=palIcon(pal.tribeName,'modal-icon',pal.name);const maximum={meleeAttack:150,shotAttack:150,defense:150};document.getElementById('modal-stats').innerHTML=[['Melee ATK',pal.meleeAttack,maximum.meleeAttack],['Shot ATK',pal.shotAttack,maximum.shotAttack],['Defense',pal.defense,maximum.defense]].map(([label,value,max])=>`<div class="stat-row"><span class="stat-label">${label}</span><div class="stat-bar-wrap"><div class="stat-bar" style="width:${Math.min(value/max*100,100)}%"></div></div><span class="stat-val">${value}</span></div>`).join('');document.getElementById('modal-work').innerHTML = Object.entries(WORK_LABELS).map(([key, label]) => {
   const level = pal.workSuitability?.[key] ?? 0;
   return `<div class="work-item ${level ? '' : 'zero'}">
@@ -203,14 +240,16 @@ function openModal(id){const pal=getPal(id);if(!pal)return;document.getElementBy
 function closeModal(){document.getElementById('modal-overlay').classList.remove('open');document.body.style.overflow='';}
 function closeModalOutside(event){if(event.target===document.getElementById('modal-overlay'))closeModal();}
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal();});
-function populateBreedingSelects(){const options=[...PALS].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id).map(pal=>`<option value="${pal.paldeckId}">${escapeHtml(pal.name)} (${displayId(pal)})</option>`).join('');document.getElementById('parent-a').insertAdjacentHTML('beforeend',options);document.getElementById('parent-b').insertAdjacentHTML('beforeend',options);}
+function populateBreedingSelects(){const options=[...PALS].sort((a,b)=>a.name.localeCompare(b.name)||a.id-b.id).map(pal=>`<option value="${pal.paldeckId}">${escapeHtml(pal.name)} (${displayId(pal)})</option>`).join('');document.getElementById('parent-a').insertAdjacentHTML('beforeend',options);document.getElementById('parent-b').insertAdjacentHTML('beforeend',options);document.getElementById('target-pal').insertAdjacentHTML('beforeend',options);}
 function calculateBreeding(){const first=getPal(document.getElementById('parent-a').value);const second=getPal(document.getElementById('parent-b').value);const output=document.getElementById('breeding-result');if(!first||!second){output.innerHTML='<p style="color:var(--muted);font-size:13px">Select both parents.</p>';return;}const average=(first.breedingPower+second.breedingPower)/2;const result=[...PALS].sort((a,b)=>Math.abs(a.breedingPower-average)-Math.abs(b.breedingPower-average)||a.id-b.id)[0];output.innerHTML=`<div class="result-card">${palIcon(result.tribeName,'result-icon',result.name)}<div><div class="result-name">${result.name}</div><div class="result-detail">${displayId(result)} · ${first.name} (${first.breedingPower}) + ${second.name} (${second.breedingPower}) → avg ${average}</div></div></div>`;}
+function findParentCombinations(){const target=getPal(document.getElementById('target-pal').value);const output=document.getElementById('parent-combinations');if(!target){output.innerHTML='<p style="color:var(--muted);font-size:13px">Select a target Pal.</p>';return;}const owned=new Set(OWNED_PALS);const parents=PALS.filter(pal=>owned.has(pal.tribeName));const combinations=[];for(let i=0;i<parents.length;i++){for(let j=i;j<parents.length;j++){const first=parents[i],second=parents[j];const average=Math.round((first.breedingRank+second.breedingRank)/2);const closest=[...PALS].sort((a,b)=>Math.abs(a.breedingRank-average)-Math.abs(b.breedingRank-average)||a.id-b.id||(a.suffix||'').localeCompare(b.suffix||''))[0];if(closest?.paldeckId===target.paldeckId)combinations.push({first,second,average,distance:Math.abs(average-target.breedingRank)});}}combinations.sort((a,b)=>a.distance-b.distance||a.first.name.localeCompare(b.first.name)||a.second.name.localeCompare(b.second.name));if(combinations.length===0){output.innerHTML='<p style="color:var(--muted);font-size:13px">No combinations found with your current Pals.</p>';return;}output.innerHTML=combinations.slice(0,20).map(({first,second,average})=>`<div class="result-card parent-pair"><div class="pair-parent">${palIcon(first.tribeName,'list-icon',first.name)}<div><div class="pair-parent-name">${escapeHtml(first.name)}</div><div class="result-detail">Rank ${first.breedingRank}</div></div></div><div class="pair-plus">+</div><div class="pair-parent">${palIcon(second.tribeName,'list-icon',second.name)}<div><div class="pair-parent-name">${escapeHtml(second.name)}</div><div class="result-detail">Rank ${second.breedingRank} · Avg ${average}</div></div></div></div>`).join('');}
 async function loadPals(){
   try{
     const response=await fetch('./pals.json');
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     PALS=await response.json();
-    renderGrid();populateBreedingSelects();
+    OWNED_PALS=loadOwnedPals().filter(tribeName=>PALS.some(pal=>pal.tribeName===tribeName));
+    renderGrid();populateBreedingSelects();renderOwnedPals();
   }catch(error){
     console.error('Failed to load pals.json',error);
     document.getElementById('pal-grid').innerHTML='<p style="color:var(--muted)">Could not load pals.json. Run this project through a local web server (for example: <code>python -m http.server</code>).</p>';
