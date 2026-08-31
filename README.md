@@ -104,3 +104,7 @@ Pal stats and breeding values were cross-referenced against publicly available c
 Pal images are currently requested at runtime from an external source and are not stored in this repository. Because external asset URLs can change or reject hotlinking, an image fallback is displayed when an icon cannot be loaded.
 
 The data reflects Palworld's evolving early-access period and may not always match the latest game version. Improving data versioning and documenting future updates are part of the project roadmap.
+
+## Link to live version
+
+**[Live Demo](https://cznajarro.github.io/Paldex)**
