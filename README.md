@@ -77,11 +77,9 @@ Planned improvements include:
 - Add filters for work suitability and combat-stat ranges
 - Allow users to mark Pals as caught, owned, or favorites
 - Add side-by-side Pal comparison
-- Add shareable filter states through URL parameters
 - Improve keyboard navigation and accessibility
 - Add automated tests for filtering, sorting, and breeding calculations
 - Develop a base-workforce optimizer that recommends Pals for a selected set of jobs
-- Deploy a stable live version
 
 ## What I Learned
 
