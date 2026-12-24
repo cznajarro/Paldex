@@ -213,7 +213,7 @@ const WORK_LABELS = {
   farming: 'Farming'
 };
 function escapeHtml(value){return String(value??'').replace(/[&<>'"]/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));}
-function iconUrl(tribeName){return `https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_{tribeName}_icon_normal.webp`;}
+function iconUrl(tribeName){const iconName=tribeName==='Blueplatypus'?'BluePlatypus':tribeName;return `https://cdn.paldb.cc/image/Pal/Texture/PalIcon/Normal/T_${encodeURIComponent(iconName)}_icon_normal.webp`;}
 function displayId(pal){return `#${String(pal.id).padStart(3,'0')}${pal.suffix||''}`;}
 function palIcon(tribeName,className,name){
   const fallbackClass={'pal-icon':'pal-icon-placeholder','modal-icon':'modal-icon-placeholder','result-icon':'pal-icon-placeholder','list-icon':'list-icon-placeholder'}[className]||'pal-icon-placeholder';
