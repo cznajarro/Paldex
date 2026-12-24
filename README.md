@@ -1,108 +1,40 @@
 # Paldex
 
-A responsive, browser-based Palworld reference tool for exploring Pal data, comparing combat stats, reviewing work suitability, and estimating breeding results.
+[Open the live demo](https://cznajarro.github.io/Paldex/)
 
-[View the repository](https://github.com/cznajarro/Paldex)
+Paldex is a browser-based Palworld reference and breeding calculator. Search 132 records by name or Paldeck number, filter by element, and sort by stats, rarity, or breeding rank. Open a card to compare combat stats and work suitability.
 
-> **Project status:** Active development. Paldex currently contains 138 Pal records and is being expanded as a portfolio project focused on frontend development, data modeling, and product design.
+## Try it
 
-## Why I Built It
+1. In **My Pals**, mark the Pals you own. Your selection stays in this browser using localStorage.
+2. In **Breeding Calculator**, select two parents and choose **Calculate Offspring**.
+3. To work backwards, choose a target under **Find Parents** and click **Find Combinations**. The app shows up to 20 matching pairs from your collection, including same-species pairs.
 
-Palworld includes a large amount of information spread across Pal stats, elements, work suitability, and breeding values. I built Paldex to organize that information into a fast, approachable interface that makes it easier to search for Pals and evaluate how they could fit into a team or base.
+## How breeding estimates work
 
-This project also gives me a practical environment for improving my skills in JavaScript, responsive UI development, JSON-based data modeling, filtering and sorting logic, and accessible interaction design.
+Both directions use the same rule. Round the average of the parents’ breeding ranks to the nearest integer (half rounds up), then select the record with the closest rank. Ties go to the lower numeric Paldeck ID, then the earlier suffix, with an empty suffix first.
 
-## Current Features
+This is an estimate based on the included dataset. It does not account for special combinations or missing species.
 
-- Browse 138 Pal records in a responsive card grid
-- Search by Pal name or Paldeck number
-- Filter by one or more element types
-- Sort by:
-  - Paldeck ID
-  - Name
-  - Rarity
-  - Breeding rank
-  - Melee attack
-  - Shot attack
-  - Defense
-- Open a detailed view for each Pal
-- Review combat stats with visual stat bars
-- Review work-suitability levels, including mining, handiwork, farming, and transporting
-- Estimate offspring using two selected parents and their breeding values
-- Display a text fallback when an external Pal image cannot be loaded
+## Run locally
 
-## Tech Stack
+With Python 3 and Git installed:
 
-- **HTML5** for application structure
-- **CSS3** for the responsive layout, component styling, and visual states
-- **Vanilla JavaScript** for rendering, search, filters, sorting, modal interactions, and breeding calculations
-- **JSON** for structured Pal data
-
-The application intentionally uses no frontend framework or build step. This keeps the project lightweight while demonstrating core browser APIs and JavaScript fundamentals directly.
-
-## How It Works
-
-Paldex loads its records from `pals.json` and renders the interface dynamically in the browser. Search, element filters, and sorting are applied to the in-memory dataset before the matching Pal cards are rendered.
-
-Selecting a Pal opens a detail modal containing its description, combat stats, work suitability, rarity, and breeding rank. The breeding calculator averages the selected parents' breeding values and returns the Pal with the nearest value in the current dataset.
-
-## Run Locally
-
-Because the application loads `pals.json` with `fetch()`, it should be served through a local web server rather than opened directly as a `file://` URL.
-
-```bash
+```sh
 git clone https://github.com/cznajarro/Paldex.git
 cd Paldex
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
-Then open [http://localhost:8000](http://localhost:8000) in your browser.
+Open [localhost:8000](http://localhost:8000). On Windows, use `py -m http.server 8000` if needed. Serve the folder over HTTP so the browser can fetch the JSON file. No build step or packages are required.
 
-No package installation or build command is required.
+## Implementation and sources
 
-## Project Structure
+- `index.html` contains the responsive layout, CSS, and vanilla JavaScript. The header counts records after loading, independently of search results.
+- `pals.json` supplies the stats and breeding ranks. The app displays the dataset’s “Normal” element as “Neutral”. Data may differ from the current game.
+- Icons load from [PalDB](https://paldb.cc/) at runtime. If an image fails, the app displays a text fallback.
 
-```text
-Paldex/
-├── index.html    # Interface, styles, and application logic
-├── pals.json     # Pal records and gameplay data
-└── README.md     # Project documentation
-```
+## Disclaimer
 
-## Roadmap
+Paldex is an unofficial fan project and is not affiliated with or endorsed by Pocketpair, Inc. Palworld and its assets belong to their respective rights holders.
 
-Planned improvements include:
-
-- Host or replace Pal images so the application does not depend on third-party hotlinking
-- Add filters for work suitability and combat-stat ranges
-- Allow users to mark Pals as caught, owned, or favorites
-- Add side-by-side Pal comparison
-- Improve keyboard navigation and accessibility
-- Add automated tests for filtering, sorting, and breeding calculations
-- Develop a base-workforce optimizer that recommends Pals for a selected set of jobs
-
-## What I Learned
-
-Building Paldex has involved:
-
-- Designing a JSON schema for records with optional and nested properties
-- Rendering reusable UI elements from structured data
-- Combining search, multi-select filters, and numeric sorting
-- Handling missing values and failed external image requests gracefully
-- Implementing modal interactions and responsive layouts without a framework
-- Translating game mechanics into understandable application logic
-
-## Data and Image Sources
-
-Pal stats and breeding values were cross-referenced against publicly available community resources, including:
-
-- [PalDB](https://paldb.cc/)
-- [Palworld Wiki](https://palworld.wiki.gg/)
-
-Pal images are currently requested at runtime from an external source and are not stored in this repository. Because external asset URLs can change or reject hotlinking, an image fallback is displayed when an icon cannot be loaded.
-
-The data reflects Palworld's evolving early-access period and may not always match the latest game version. Improving data versioning and documenting future updates are part of the project roadmap.
-
-## Link to live version
-
-**[Live Demo](https://cznajarro.github.io/Paldex)**
