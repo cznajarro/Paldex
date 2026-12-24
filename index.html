@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Palpedia — Curated Early Access Paldeck</title>
+  <title>Paldex — Palworld reference and breeding calculator</title>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -116,8 +116,8 @@
 </head>
 <body>
 <header>
-  <div class="brand"><h1>PALPEDIA</h1><p>CURATED EARLY ACCESS PALDECK · 15 RECORDS</p></div>
-  <div class="source-note">Fan-made reference using a curated sample derived from community-documented values. See <a href="#" onclick="showView('about')">Methodology</a>.</div>
+  <div class="brand"><h1>PALDEX</h1><p id="record-total">LOADING…</p></div>
+  <div class="source-note">Unofficial Palworld reference. See <a href="#" onclick="showView('about')">Methodology</a>.</div>
 </header>
 <nav>
   <button class="active" onclick="showView('paldex',this)">Paldeck</button>
@@ -162,6 +162,7 @@
     </div>
     <div class="calc-panel find-parents-panel">
       <h3>Find Parents</h3>
+      <p>Mark Pals in My Pals first, then select a target to see up to 20 matching pairs.</p>
       <div class="find-parent-field"><label for="target-pal">Target Pal</label><select id="target-pal"><option value="">Select a Pal</option></select></div>
       <button class="calc-btn" onclick="findParentCombinations()">Find Combinations</button>
       <div id="parent-combinations"></div>
@@ -174,12 +175,12 @@
   <section id="view-about" class="view">
     <h2 class="section-title">About This Paldeck</h2>
     <div class="about">
-      <p>This is a fan-made, non-commercial reference built from a manually curated 15-Pal sample for demonstration purposes. It is not affiliated with Pocketpair, Inc.</p>
+      <p>Paldex is a fan-made Palworld reference. Search the Paldeck, track your collection in My Pals, or explore breeding estimates.</p>
       <h3>Data & methodology</h3>
-      <p>Stats and breeding values were cross-referenced against publicly available community resources including <a href="https://paldb.cc" target="_blank" rel="noopener">PalDB.cc</a> and the <a href="https://palworld.wiki.gg" target="_blank" rel="noopener">Palworld Wiki</a>. Values reflect the early-access period and may differ from current game versions. The breeding calculator uses the standard nearest-power formula: average the two parent breeding powers, then find the Pal with the closest breeding power.</p>
+      <p>Stats come from the bundled pals.json file. The calculator rounds the average of the parents’ breeding ranks and picks the nearest rank. Ties go to the lower Paldeck ID, then the alphabetically earlier suffix. Find Parents uses the same rule for pairs in My Pals.</p>
       <h3>Image attribution</h3>
       <p>Pal icons are loaded at runtime from PalDB.cc's public media CDN and remain the property of their respective rights holders. No game assets are bundled with this project.</p>
-      <h3>Scope</h3><p>The 15 included Pals were selected to cover a representative range of Paldeck numbers, elements, rarities, combat tiers, and breeding powers.</p>
+      <h3>Scope</h3><p>Results are estimates based on the included records. Special breeding combinations and game updates may produce different results.</p>
     </div>
   </section>
 </main>
@@ -258,9 +259,17 @@ async function loadPals(){
     const response=await fetch('./pals.json');
     if(!response.ok)throw new Error(`HTTP ${response.status}`);
     PALS=await response.json();
+    for (const pal of PALS) {
+      // The source calls the Neutral element "Normal".
+      for (const key of ['element1', 'element2']) {
+        if (pal[key] === 'Normal') pal[key] = 'Neutral';
+      }
+    }
+    document.getElementById('record-total').textContent = PALS.length + ' RECORDS';
     OWNED_PALS=loadOwnedPals().filter(tribeName=>PALS.some(pal=>pal.tribeName===tribeName));
     renderGrid();populateBreedingSelects();renderOwnedPals();
   }catch(error){
+    document.getElementById('record-total').textContent = 'DATA UNAVAILABLE';
     console.error('Failed to load pals.json',error);
     document.getElementById('pal-grid').innerHTML='<p style="color:var(--muted)">Could not load pals.json. Run this project through a local web server (for example: <code>python -m http.server</code>).</p>';
     document.getElementById('count').textContent='Data unavailable';
