@@ -1,3 +1,4 @@
+[![CI](https://github.com/cznajarro/Paldex/actions/workflows/ci.yml/badge.svg)](https://github.com/cznajarro/Paldex/actions/workflows/ci.yml)
 # Paldex
 
 [Open the live demo](https://cznajarro.github.io/Paldex/)
